@@ -4,7 +4,7 @@ import type { NextFunction, Request, Response, Router } from "express";
 import express from "express";
 import { viewUploadEvidenceIndividuallyPage } from "#src/controllers/claims/uploadEvidenceIndividuallyController.js";
 import { chooseFileUpload, submitChooseFileUpload } from "#src/controllers/claims/chooseUploadController.js";
-import { multerErrorHandler, ROUTES } from "./helper.js";
+import { multerErrorHandler, registerIf, ROUTES } from "./helper.js";
 import {
   fileUploadForLineItemPage,
   linkEvidenceToLineItem
@@ -44,6 +44,7 @@ import {
   addAnotherExpertCost,
   submitAddAnotherExpertCost,
 } from "#src/controllers/poa/addAnotherExpertCostController.js";
+import config from "#config.js";
 
 /**
  * Builds the main application router.
@@ -209,26 +210,30 @@ export const buildRouter = (): Router => {
     },
   );
 
-  router.get(
-    ROUTES.PROFIT_COST_DETAILS,
-    async function (
-      req: Request,
-      res: Response,
-      next: NextFunction,
-    ): Promise<void> {
-      await profitCostDetails(req, res, next);
-    },
+  registerIf(config.featureFlags.poaProfitCostEnabled, () =>
+    router.get(
+      ROUTES.PROFIT_COST_DETAILS,
+      async function (
+        req: Request,
+        res: Response,
+        next: NextFunction,
+      ): Promise<void> {
+        await profitCostDetails(req, res, next);
+      },
+    )
   );
 
-  router.post(
-    ROUTES.PROFIT_COST_DETAILS,
-    async function (
-      req: Request,
-      res: Response,
-      next: NextFunction,
-    ): Promise<void> {
-      await submitProfitCostDetails(req, res, next);
-    },
+  registerIf(config.featureFlags.poaProfitCostEnabled, () =>
+    router.post(
+      ROUTES.PROFIT_COST_DETAILS,
+      async function (
+        req: Request,
+        res: Response,
+        next: NextFunction,
+      ): Promise<void> {
+        await submitProfitCostDetails(req, res, next);
+      },
+    )
   );
 
   router.get(
@@ -445,3 +450,4 @@ export const buildRouter = (): Router => {
 
   return router;
 };
+

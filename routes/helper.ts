@@ -111,3 +111,19 @@ export function multerErrorHandler(
 
   next(error);
 }
+
+/**
+ * Registers the route if enabled
+ *
+ * @param {boolean} enabled the enebaled flag, provided from config
+ * @param {() => void} register the route to register
+ * @returns {void}
+ */
+export function registerIf(
+  enabled: boolean,
+  register: () => void,
+): void {
+  if (enabled) {
+    register();
+  }
+}
